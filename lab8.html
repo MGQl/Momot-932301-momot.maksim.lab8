@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Item Manager</title>
+    <style>
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #fff;
+        }
+        .wrapper {
+            margin: 8px 0 0 4px;
+        }
+        .data-table {
+            border-collapse: collapse;
+            margin-bottom: 0px;
+        }
+        .cell {
+            padding: 0;
+        }
+        .text-field {
+            border: 1px solid #808080;
+            width: 200px;
+            font-family: Tahoma, Arial, sans-serif;
+            font-size: 14px;
+            padding: 2px 2px;
+            background: #ffffff;
+        }
+        .small-button {
+            font-family: Arial;
+            font-size: 13px;
+            width: 24px;
+            height: 20px;
+            background: #eaeaea;
+            border: 1px solid #808080;
+            cursor: pointer;
+            padding: 0;
+        }
+        .add-button,
+        .save-button {
+            font-family: Tahoma,sans-serif;
+            font-size: 14px;
+            padding: 2px 8px;
+            background: #eaeaea;
+            border: 1px solid #808080;
+            cursor: pointer; 
+        }
+        .json-display {
+            font-family: "Consolas", "Monaco", monospace;
+            margin-top: 2px;
+            margin-left: 2px;
+            font-size: 13px;
+            border: 1px solid #808080;
+            padding: 2px;
+            background: #fff;
+        }
+        .control-button {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            width: 23px;
+            height: 23px;
+            background: #eaeaea;
+            border: 1px solid #808080;
+            cursor: pointer;
+            padding: 0;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <table id="items-table"></table>
+    <button class="add-button" onclick="addNewItem()">Добавить элемент</button>
+    <br>
+    <button class="save-button" onclick="exportToJSON()">Сохранить</button>
+    <pre id="result-output" style="margin-top:5px;font-size:15px;"></pre>
+    <script>
+        let itemsData = [
+            ['Первый', '123'],
+            ['Второй', '456'],
+            ['Третий', '789'],
+            ['Четвертый', '012']
+        ];
+
+        function refreshTable() {
+            let table = document.getElementById('items-table');
+            table.innerHTML = '';
+            for(let i=0;i<itemsData.length;i++) {
+                let row = document.createElement('tr');
+
+                let cell1 = document.createElement('td');
+                let input1 = document.createElement('input');
+                input1.type = 'text';
+                input1.value = itemsData[i][0];
+                input1.oninput = e => { itemsData[i][0] = e.target.value; };
+                cell1.appendChild(input1);
+
+                let cell2 = document.createElement('td');
+                let input2 = document.createElement('input');
+                input2.type = 'text';
+                input2.value = itemsData[i][1];
+                input2.oninput = e => { itemsData[i][1] = e.target.value; };
+                cell2.appendChild(input2);
+
+                let cell3 = document.createElement('td');
+                let upBtn = document.createElement('button');
+                upBtn.innerText = '↑';
+                upBtn.className = 'control-button';
+                upBtn.onclick = () => { if(i>0){ let temp=itemsData[i];itemsData[i]=itemsData[i-1];itemsData[i-1]=temp;refreshTable(); } };
+                cell3.appendChild(upBtn);
+
+                let downBtn = document.createElement('button');
+                downBtn.innerText = '↓';
+                downBtn.className = 'control-button';
+                downBtn.onclick = () => { if(i < itemsData.length-1){ let temp=itemsData[i];itemsData[i]=itemsData[i+1];itemsData[i+1]=temp;refreshTable(); } };
+                cell3.appendChild(downBtn);
+
+                let deleteBtn = document.createElement('button');
+                deleteBtn.innerText = 'x';
+                deleteBtn.className = 'control-button';
+                deleteBtn.onclick = () => { itemsData.splice(i,1); refreshTable(); };
+                cell3.appendChild(deleteBtn);
+
+                row.appendChild(cell1);
+                row.appendChild(cell2);
+                row.appendChild(cell3);
+                table.appendChild(row);
+            }
+        }
+
+        function addNewItem() {
+            itemsData.push(['', '']);
+            refreshTable();
+        }
+
+        function exportToJSON() {
+            let resultObj = {};
+            itemsData.forEach(item => resultObj[item[0]] = item[1]);
+            document.getElementById('result-output').textContent = JSON.stringify(resultObj, null, "");
+        }
+        refreshTable();
+    </script>
+</body>
+</html>
